@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA Prototype - Metacognitive Collaborative Agent</title>
+    
+    <!-- React and ReactDOM from CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        code {
+            font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Lucide icon components
+        const Brain = () => <i data-lucide="brain"></i>;
+        const Target = () => <i data-lucide="target"></i>;
+        const TrendingUp = () => <i data-lucide="trending-up"></i>;
+        const Shield = () => <i data-lucide="shield"></i>;
+        const AlertCircle = () => <i data-lucide="alert-circle"></i>;
+        const CheckCircle = () => <i data-lucide="check-circle"></i>;
+        const XCircle = () => <i data-lucide="x-circle"></i>;
+        const BarChart3 = () => <i data-lucide="bar-chart-3"></i>;
+        const Settings = () => <i data-lucide="settings"></i>;
+        const HelpCircle = () => <i data-lucide="help-circle"></i>;
+        const Eye = () => <i data-lucide="eye"></i>;
+        const GitCompare = () => <i data-lucide="git-compare"></i>;
+        const BookOpen = () => <i data-lucide="book-open"></i>;
+        const Lightbulb = () => <i data-lucide="lightbulb"></i>;
+        const Lock = () => <i data-lucide="lock"></i>;
+        const Play = () => <i data-lucide="play"></i>;
+        const History = () => <i data-lucide="history"></i>;
+        const Calculator = () => <i data-lucide="calculator"></i>;
+        const FileText = () => <i data-lucide="file-text"></i>;
+        const MessageSquare = () => <i data-lucide="message-square"></i>;
+        const Award = () => <i data-lucide="award"></i>;
+        const Clock = () => <i data-lucide="clock"></i>;
+        const ChevronRight = () => <i data-lucide="chevron-right"></i>;
+        const RefreshCw = () => <i data-lucide="refresh-cw"></i>;
+        const Zap = () => <i data-lucide="zap"></i>;
+        const Search = () => <i data-lucide="search"></i>;
+        const ExternalLink = () => <i data-lucide="external-link"></i>;
+
+        const MCAPrototype = () => {
+            // Core state
+            const [currentPattern, setCurrentPattern] = useState('A');
+            const [patternConfidence, setPatternConfidence] = useState(0.82);
+            const [currentMode, setCurrentMode] = useState('learning');
+            const [taskInput, setTaskInput] = useState('');
+            const [aiResponse, setAiResponse] = useState('');
+            const [showResponse, setShowResponse] = useState(false);
+            
+            // Metacognitive tracking
+            const [independenceRatio, setIndependenceRatio] = useState(0.42);
+            const [verificationRate, setVerificationRate] = useState(0.78);
+            const [metacogScore, setMetacogScore] = useState(8);
+            const [taskHistory, setTaskHistory] = useState([]);
+            
+            // UI state
+            const [activeTab, setActiveTab] = useState('main');
+            const [activePatternFeature, setActivePatternFeature] = useState(null);
+            const [showPatternInfo, setShowPatternInfo] = useState(false);
+            const [selectedTask, setSelectedTask] = useState(null);
+            const [iterationHistory, setIterationHistory] = useState([]);
+            const [showSkillTest, setShowSkillTest] = useState(false);
+
+            // Initialize Lucide icons after render
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            });
+
+            // Update icons when state changes
+            useEffect(() => {
+                setTimeout(() => {
+                    if (window.lucide) {
+                        window.lucide.createIcons();
+                    }
+                }, 0);
+            }, [activeTab, showResponse, activePatternFeature, currentPattern]);
+
+            // Real data examples
+            const realTaskExamples = {
+                'A': {
+                    title: "PhD Dissertation Literature Review",
+                    input: "I need to write a literature review on metacognitive strategies in AI-assisted learning. This is for my dissertation chapter 2.",
+                    stakesLevel: "high",
+                    domain: "academic",
+                    userNote: "Participant I23 (PhD student) - Strategic decomposition pattern"
+                },
+                'B': {
+                    title: "Python Algorithm Optimization",
+                    input: "Help me optimize this sorting algorithm. It's too slow for large datasets.",
+                    stakesLevel: "medium",
+                    domain: "coding",
+                    userNote: "Participant I07 (Software engineer) - Iterative refinement"
+                },
+                'C': {
+                    title: "Email to Colleague",
+                    input: "Draft a quick email to my colleague about tomorrow's meeting time change.",
+                    stakesLevel: "low",
+                    domain: "communication",
+                    userNote: "Participant I15 (Professional) - Context-adapted trust"
+                },
+                'D': {
+                    title: "Legal Contract Review",
+                    input: "Review this client contract for potential issues. This is for a $2M deal.",
+                    stakesLevel: "critical",
+                    domain: "legal",
+                    userNote: "Participant I31 (Attorney) - Deep verification pattern"
+                },
+                'E': {
+                    title: "Learning Advanced React Hooks",
+                    input: "I want to deeply understand useReducer and when to use it vs useState.",
+                    stakesLevel: "medium",
+                    domain: "learning",
+                    userNote: "Participant I42 (Developer) - Metacognitive teaching approach"
+                },
+                'F': {
+                    title: "Quick Report Generation",
+                    input: "Generate a monthly sales report with the usual metrics.",
+                    stakesLevel: "low",
+                    domain: "business",
+                    userNote: "Pattern F detected - Over-reliance warning needed"
+                }
+            };
+
+            const interviewQuotes = {
+                'A': '"If I can do it myself, I won\'t let GPT do it. I need to stay in control." - I23 (PhD Student)',
+                'B': '"I iterate 8-10 times. Each failure teaches me something about the problem." - I07 (Engineer)',
+                'C': '"For emails, I trust it 90%. For my thesis? Maybe 30%. Context matters." - I15 (MBA)',
+                'D': '"I never accept legal advice without checking three sources. Too risky." - I31 (Attorney)',
+                'E': '"I ask it to explain the concept first, then I try myself, then compare." - I42 (Developer)',
+                'F': '"I just copy-paste everything now. Saves so much time." - I38 (Manager) [⚠️ Degradation]'
+            };
+
+            // Pattern definitions
+            const patterns = {
+                'A': {
+                    name: 'Strategic Decomposition',
+                    icon: '🎯',
+                    description: 'Maintain oversight through task breakdown and verification',
+                    color: 'blue',
+                    features: ['Decomposition Wizard', 'Process Tracing', 'Control Panels', 'Subtask Manager'],
+                    stats: { userCount: 16, avgMetacogScore: 9.2, independenceRate: 0.52 }
+                },
+                'B': {
+                    name: 'Iterative Optimization',
+                    icon: '🔄',
+                    description: 'Learn through multiple rounds of refinement',
+                    color: 'purple',
+                    features: ['Iteration Comparison', 'Version History', 'Failure Learning', 'Multi-round Support'],
+                    stats: { userCount: 8, avgMetacogScore: 7.8, independenceRate: 0.38 }
+                },
+                'C': {
+                    name: 'Context Adaptation',
+                    icon: '⚖️',
+                    description: 'Calibrate trust dynamically based on task context',
+                    color: 'green',
+                    features: ['Trust Dashboard', 'Context Detector', 'ROI Calculator', 'Dynamic Calibration'],
+                    stats: { userCount: 12, avgMetacogScore: 8.5, independenceRate: 0.45 }
+                },
+                'D': {
+                    name: 'Deep Verification',
+                    icon: '🔍',
+                    description: 'Systematic validation and critical evaluation',
+                    color: 'orange',
+                    features: ['Multi-model Compare', 'Fact Checker', 'Citation Validator', 'Critical Thinking Scaffold'],
+                    stats: { userCount: 7, avgMetacogScore: 9.7, independenceRate: 0.61 }
+                },
+                'E': {
+                    name: 'Metacognitive Teaching',
+                    icon: '🧠',
+                    description: 'Build self-awareness and strategic skills',
+                    color: 'pink',
+                    features: ['Reflection Prompts', 'Strategy Library', 'Learning Journal', 'Skill Monitor'],
+                    stats: { userCount: 4, avgMetacogScore: 10.3, independenceRate: 0.68 }
+                },
+                'F': {
+                    name: 'Passive Usage',
+                    icon: '⚠️',
+                    description: 'Over-reliance pattern (needs intervention)',
+                    color: 'red',
+                    features: ['Alert System', 'Forced Scaffolding', 'Independence Nudges', 'Skill Testing'],
+                    stats: { userCount: 2, avgMetacogScore: 3.1, independenceRate: 0.18 }
+                }
+            };
+
+            // Initialize with example
+            useEffect(() => {
+                if (!taskInput) {
+                    loadExample(currentPattern);
+                }
+            }, []);
+
+            const loadExample = (pattern) => {
+                const example = realTaskExamples[pattern];
+                setTaskInput(example.input);
+                setSelectedTask(example);
+            };
+
+            const generateAIResponse = () => {
+                setShowResponse(true);
+                
+                const sampleResponse = `Based on your query, here are key insights:
+
+**Literature Review Structure**
+The field of metacognition in educational technology builds on Flavell's (1979) seminal work defining metacognition as "knowledge and cognition about cognitive phenomena."
+
+**Current Research**
+Recent meta-analyses (Dignath & Büttner, 2018) show that explicit metacognitive instruction improves learning outcomes by 23-35% across domains.
+
+**AI Collaboration Insights**
+Studies on human-AI collaboration (Lee & See, 2004) demonstrate that appropriate trust calibration is essential for effective AI use.`;
+
+                setAiResponse(sampleResponse);
+                
+                setTaskHistory(prev => [...prev, {
+                    id: Date.now(),
+                    pattern: currentPattern,
+                    task: taskInput.substring(0, 50) + '...',
+                    timestamp: new Date().toLocaleTimeString(),
+                    verified: false
+                }]);
+            };
+
+            const getColorClass = (color, type = 'bg') => {
+                const colors = {
+                    blue: type === 'bg' ? 'bg-blue-50 border-blue-200' : type === 'text' ? 'text-blue-600' : 'bg-blue-600',
+                    purple: type === 'bg' ? 'bg-purple-50 border-purple-200' : type === 'text' ? 'text-purple-600' : 'bg-purple-600',
+                    green: type === 'bg' ? 'bg-green-50 border-green-200' : type === 'text' ? 'text-green-600' : 'bg-green-600',
+                    orange: type === 'bg' ? 'bg-orange-50 border-orange-200' : type === 'text' ? 'text-orange-600' : 'bg-orange-600',
+                    pink: type === 'bg' ? 'bg-pink-50 border-pink-200' : type === 'text' ? 'text-pink-600' : 'bg-pink-600',
+                    red: type === 'bg' ? 'bg-red-50 border-red-200' : type === 'text' ? 'text-red-600' : 'bg-red-600'
+                };
+                return colors[color] || colors.blue;
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50 p-6">
+                    <div className="max-w-7xl mx-auto">
+                        
+                        {/* Header */}
+                        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-3">
+                                    <Brain />
+                                    <div>
+                                        <h1 className="text-2xl font-bold text-gray-900">Metacognitive Collaborative Agent</h1>
+                                        <p className="text-sm text-gray-600">Based on 49 in-depth interviews • 6 empirically-derived patterns</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => setActiveTab('main')}
+                                        className={`px-4 py-2 rounded-lg transition ${
+                                            activeTab === 'main' 
+                                                ? 'bg-indigo-100 text-indigo-700 font-semibold' 
+                                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        Main
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('patterns')}
+                                        className={`px-4 py-2 rounded-lg transition ${
+                                            activeTab === 'patterns' 
+                                                ? 'bg-indigo-100 text-indigo-700 font-semibold' 
+                                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        Patterns
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('dashboard')}
+                                        className={`px-4 py-2 rounded-lg transition ${
+                                            activeTab === 'dashboard' 
+                                                ? 'bg-indigo-100 text-indigo-700 font-semibold' 
+                                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        Dashboard
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Pattern Indicator */}
+                            <div className={`border rounded-lg p-4 ${getColorClass(patterns[currentPattern].color, 'bg')}`}>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-3xl">{patterns[currentPattern].icon}</span>
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-semibold text-gray-900">Pattern {currentPattern}</span>
+                                                <span className="text-sm text-gray-600">({patterns[currentPattern].name})</span>
+                                            </div>
+                                            <p className="text-sm text-gray-700 mt-1">{patterns[currentPattern].description}</p>
+                                            <p className="text-xs text-gray-600 mt-1 italic">{interviewQuotes[currentPattern]}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="text-right">
+                                        <div className="text-sm text-gray-600 mb-1">Confidence</div>
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                                <div 
+                                                    className={getColorClass(patterns[currentPattern].color, 'solid')}
+                                                    style={{ width: `${patternConfidence * 100}%` }}
+                                                />
+                                            </div>
+                                            <span className="font-semibold">{Math.round(patternConfidence * 100)}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Pattern switcher */}
+                                <div className="mt-4 pt-4 border-t border-gray-300">
+                                    <p className="text-xs text-gray-600 mb-2">Switch Pattern:</p>
+                                    <div className="flex gap-2">
+                                        {Object.keys(patterns).map(key => (
+                                            <button
+                                                key={key}
+                                                onClick={() => {
+                                                    setCurrentPattern(key);
+                                                    setPatternConfidence(0.95);
+                                                    loadExample(key);
+                                                    setShowResponse(false);
+                                                }}
+                                                className={`px-3 py-1 rounded text-sm transition ${
+                                                    currentPattern === key
+                                                        ? `${getColorClass(patterns[key].color, 'solid')} text-white`
+                                                        : 'bg-white text-gray-700 hover:bg-gray-100 border'
+                                                }`}
+                                            >
+                                                {key}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Main Content */}
+                        {activeTab === 'main' && (
+                            <div className="grid grid-cols-3 gap-6">
+                                <div className="col-span-2 space-y-6">
+                                    
+                                    {/* Task Example */}
+                                    {selectedTask && (
+                                        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+                                            <div className="flex items-start justify-between">
+                                                <div>
+                                                    <div className="font-semibold text-indigo-900 mb-1">{selectedTask.title}</div>
+                                                    <p className="text-xs text-indigo-600">{selectedTask.userNote}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Task Input */}
+                                    <div className="bg-white rounded-lg shadow-sm p-6">
+                                        <h3 className="font-semibold mb-3">Your Task</h3>
+                                        <textarea
+                                            value={taskInput}
+                                            onChange={(e) => setTaskInput(e.target.value)}
+                                            className="w-full h-32 p-3 border rounded-lg resize-none"
+                                        />
+                                        
+                                        <div className="mt-4">
+                                            <button
+                                                onClick={generateAIResponse}
+                                                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                                            >
+                                                Get AI Assistance
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* AI Response */}
+                                    {showResponse && (
+                                        <div className="bg-white rounded-lg shadow-sm p-6">
+                                            <h3 className="font-semibold mb-4">AI Response with Confidence Scoring</h3>
+                                            
+                                            <div className="prose max-w-none mb-4">
+                                                <div className="whitespace-pre-line text-gray-700 text-sm">
+                                                    {aiResponse}
+                                                </div>
+                                            </div>
+
+                                            {/* Confidence scores */}
+                                            <div className="border-t pt-4">
+                                                <h4 className="text-sm font-semibold mb-3">Claim-Level Confidence:</h4>
+                                                <div className="space-y-2">
+                                                    {[
+                                                        { text: "Flavell (1979) reference", confidence: 0.95, reason: "Historical fact", color: 'green' },
+                                                        { text: "23-35% improvement", confidence: 0.71, reason: "Meta-analysis data varies", color: 'yellow' },
+                                                        { text: "Lee & See (2004) citation", confidence: 0.88, reason: "Well-cited research", color: 'green' }
+                                                    ].map((claim, idx) => (
+                                                        <div key={idx} className={`p-3 rounded border ${
+                                                            claim.color === 'green' ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'
+                                                        }`}>
+                                                            <div className="flex justify-between">
+                                                                <div>
+                                                                    <div className="text-sm font-medium">{claim.text}</div>
+                                                                    <div className="text-xs text-gray-600">{claim.reason}</div>
+                                                                </div>
+                                                                <div className="text-lg font-bold">{Math.round(claim.confidence * 100)}%</div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Sidebar */}
+                                <div className="space-y-6">
+                                    <div className="bg-white rounded-lg shadow-sm p-6">
+                                        <h3 className="font-semibold mb-3">Pattern Stats</h3>
+                                        <div className="space-y-2 text-sm">
+                                            <div className="flex justify-between">
+                                                <span className="text-gray-600">Users:</span>
+                                                <span className="font-semibold">{patterns[currentPattern].stats.userCount}/49</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-gray-600">Metacog Score:</span>
+                                                <span className="font-semibold">{patterns[currentPattern].stats.avgMetacogScore}/12</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-gray-600">Independence:</span>
+                                                <span className="font-semibold">{Math.round(patterns[currentPattern].stats.independenceRate * 100)}%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white rounded-lg shadow-sm p-6">
+                                        <h3 className="font-semibold mb-3">Features</h3>
+                                        <div className="space-y-2">
+                                            {patterns[currentPattern].features.map((feature, idx) => (
+                                                <div key={idx} className="flex items-center gap-2 p-2 rounded bg-gray-50 text-sm">
+                                                    <CheckCircle />
+                                                    <span>{feature}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Patterns Tab */}
+                        {activeTab === 'patterns' && (
+                            <div className="grid grid-cols-2 gap-6">
+                                {Object.entries(patterns).map(([key, pattern]) => (
+                                    <div
+                                        key={key}
+                                        className="bg-white rounded-lg shadow-sm p-6 border-2 cursor-pointer hover:border-gray-400"
+                                        onClick={() => {
+                                            setCurrentPattern(key);
+                                            loadExample(key);
+                                            setActiveTab('main');
+                                        }}
+                                    >
+                                        <div className="flex items-start gap-4 mb-4">
+                                            <span className="text-4xl">{pattern.icon}</span>
+                                            <div>
+                                                <h3 className="font-bold text-lg mb-1">Pattern {key}</h3>
+                                                <p className="text-sm text-gray-600">{pattern.description}</p>
+                                            </div>
+                                        </div>
+                                        <div className={`p-3 rounded text-xs italic ${getColorClass(pattern.color, 'bg')}`}>
+                                            {interviewQuotes[key]}
+                                        </div>
+                                        <button className={`w-full mt-3 px-4 py-2 rounded font-semibold text-white ${getColorClass(pattern.color, 'solid')}`}>
+                                            Load Example →
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Dashboard Tab */}
+                        {activeTab === 'dashboard' && (
+                            <div className="space-y-6">
+                                <div className="bg-white rounded-lg shadow-sm p-6">
+                                    <h3 className="font-semibold mb-4">Independence Tracker</h3>
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <div className="mb-2 text-sm text-gray-600">Independent Work</div>
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex-1 h-6 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full bg-green-500"
+                                                        style={{ width: `${independenceRatio * 100}%` }}
+                                                    />
+                                                </div>
+                                                <span className="text-3xl font-bold">{Math.round(independenceRatio * 100)}%</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="mb-2 text-sm text-gray-600">AI-Assisted</div>
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex-1 h-6 bg-gray-200 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full bg-indigo-500"
+                                                        style={{ width: `${(1 - independenceRatio) * 100}%` }}
+                                                    />
+                                                </div>
+                                                <span className="text-3xl font-bold">{Math.round((1 - independenceRatio) * 100)}%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-lg shadow-sm p-6">
+                                    <h3 className="font-semibold mb-4">Metacognitive Development</h3>
+                                    <div className="h-32 flex items-end gap-2">
+                                        {[0.45, 0.52, 0.61, 0.68, 0.75, 0.78].map((val, idx) => (
+                                            <div key={idx} className="flex-1 bg-blue-500 rounded-t" style={{ height: `${val * 100}%` }}></div>
+                                        ))}
+                                    </div>
+                                    <div className="text-center text-sm text-green-600 mt-2">
+                                        📈 +73% improvement over 6 months
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MCAPrototype />);
+    </script>
+</body>
+</html>
